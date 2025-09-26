@@ -1,0 +1,21 @@
+{
+"manifest_version": 3,
+"name": "LinkedIn Email Generator (AI-Powered)",
+"version": "1.1",
+"description": "Extracts profile data and generates personalized emails with a large language model, using customizable settings.",
+"permissions": ["scripting", "activeTab", "storage", "clipboardWrite"],
+"action": {
+"default_popup": "popup.html",
+"default_icon": {
+"16": "icons/icon16.png",
+"48": "icons/icon48.png",
+"128": "icons/icon128.png"
+}
+},
+"icons": {
+"16": "icons/icon16.png",
+"48": "icons/icon48.png",
+"128": "icons/icon128.png"
+},
+"host_permissions": ["https://www.linkedin.com/*"]
+}
