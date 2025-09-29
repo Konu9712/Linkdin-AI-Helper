@@ -2,61 +2,163 @@
 <html>
 <head>
   <meta charset="utf-8" />
+  <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; width: 400px; padding: 16px; background-color: #f7f9fc; color: #333; }
-    h3 { color: #0a66c2; margin-top: 0; }
-    label { display: block; margin-top: 12px; font-weight: 600; font-size: 14px; }
-    input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 8px; background: #ddd; border-radius: 5px; outline: none; transition: opacity .2s; }
-    input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 18px; height: 18px; background: #0a66c2; border: 1px solid #fff; border-radius: 50%; cursor: pointer; }
-    textarea { width: 100%; min-height: 100px; margin-top: 6px; padding: 10px; border: 1px solid #ccc; border-radius: 8px; font-size: 14px; resize: vertical; }
-    button { width: 100%; margin-top: 12px; padding: 12px; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; transition: background-color 0.3s ease; }
-    #generateBtn { background-color: #0a66c2; color: white; }
-    #generateBtn:hover { background-color: #004182; }
-    .action-buttons { display: flex; gap: 8px; margin-top: 8px; }
-    .action-buttons button { background-color: #e6e9ed; color: #555; font-size: 14px; padding: 8px; flex: 1; }
-    .action-buttons button:hover { background-color: #d1d5db; }
-    .slider-label { display: flex; justify-content: space-between; font-size: 12px; color: #666; margin-top: 4px; }
-    #status { margin-top: 12px; font-style: italic; font-size: 14px; color: #555; text-align: center; }
+    /* Modern, Professional, Clean UI (5-Year Developer Standard) */
+    :root {
+        --primary-color: #0077B5; /* Professional Blue (LinkedIn-esque) */
+        --secondary-color: #555;
+        --border-color: #ddd;
+        --bg-light: #ffffff;
+        --bg-gray: #f4f7f9;
+        --shadow-subtle: 0 4px 6px rgba(0, 0, 0, 0.08);
+    }
+    body { 
+        font-family: 'Inter', sans-serif; 
+        width: 400px; /* Slightly wider for better layout */
+        padding: 20px; 
+        background-color: var(--bg-light);
+        color: var(--secondary-color);
+        border-radius: 12px;
+        box-shadow: var(--shadow-subtle);
+    }
+    h3 { 
+        margin-bottom: 16px; 
+        font-size: 1.5rem; 
+        font-weight: 700; 
+        color: var(--primary-color);
+        border-bottom: 2px solid #eee;
+        padding-bottom: 8px;
+    }
+    label { 
+        display: block; 
+        margin-top: 15px; 
+        font-weight: 600; 
+        color: #333; 
+        font-size: 0.9rem; 
+    }
+    input[type="range"] { 
+        margin: 8px 0; 
+        width: 100%; 
+        -webkit-appearance: none; 
+        appearance: none; 
+        height: 6px; 
+        background: #eee; 
+        border-radius: 3px; 
+    }
+    input[type="range"]::-webkit-slider-thumb { 
+        -webkit-appearance: none; 
+        appearance: none; 
+        width: 16px; 
+        height: 16px; 
+        border-radius: 50%; 
+        background: var(--primary-color);
+        cursor: pointer; 
+        transition: background-color 0.2s;
+    }
+    textarea, select, input[type="text"], input[type="number"] {
+        width: 100%; 
+        padding: 10px; 
+        margin-top: 5px; 
+        border: 1px solid var(--border-color);
+        border-radius: 6px;
+        background-color: var(--bg-light);
+        color: #333;
+        transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    textarea:focus, select:focus, input[type="text"]:focus, input[type="number"]:focus {
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 3px rgba(0, 119, 181, 0.2);
+        outline: none;
+    }
+    button { 
+        padding: 10px 15px; 
+        border-radius: 6px; 
+        font-weight: 600; 
+        cursor: pointer; 
+        transition: background-color 0.2s, box-shadow 0.2s; 
+        text-transform: none; /* Removed uppercase */
+        letter-spacing: 0;
+    }
+    .button-primary { 
+        background-color: var(--primary-color); 
+        color: white; 
+        margin-top: 15px; 
+        border: none;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+    .button-primary:hover { 
+        background-color: #005a8d; 
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+    }
+    .button-secondary { 
+        background-color: var(--bg-gray); 
+        color: var(--secondary-color); 
+        border: 1px solid var(--border-color); 
+    }
+    .button-secondary:hover { 
+        background-color: #e0e6eb;
+    }
+    #status { 
+        padding: 10px; 
+        border-radius: 6px; 
+        margin-top: 15px; 
+        background-color: #e6f7ff; /* Light informational blue */
+        color: var(--primary-color); 
+        border: 1px solid #b3e5fc; 
+        font-size: 0.85rem; 
+    }
+    .slider-labels { display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--secondary-color); margin-top: -5px; }
+    .flex-group { display: flex; gap: 8px; margin-top: 12px; }
   </style>
 </head>
 <body>
-  <h3>LinkedIn Email Generator</h3>
+  <h3>AI Outreach Assistant</h3>
+  
+  <input type="text" id="api-key" placeholder="Enter Gemini API Key (Stored Locally)" />
 
-  <div id="api-key-setup" style="display: none;">
-    <label for="apiKey">Your Gemini API Key:</label>
-    <input type="text" id="apiKey" placeholder="Paste your API key here..." style="width: 100%; padding: 8px; border-radius: 4px; border: 1px solid #ccc;">
-    <button id="saveApiKeyBtn">Save API Key</button>
+  <div id="status">Ready: Load a LinkedIn profile to begin.</div>
+  
+  <button id="load" class="button-primary">Load Profile & Generate</button>
+
+  <!-- === Email Parameters === -->
+  <label for="target-role">Target Role / Company:</label>
+  <input type="text" id="target-role" placeholder="e.g., Staff SWE, Platform at TechCorp" />
+  
+  <label for="max-word-count">Max Word Count (Default: 150):</label>
+  <input type="number" id="max-word-count" value="150" min="50" max="300" />
+
+  <label>Humor Level: <span id="humor-val">5</span></label>
+  <input type="range" id="humor-level" min="1" max="10" value="5">
+  <div class="slider-labels"><span>Serious</span><span>Witty/Funny</span></div>
+
+  <label>Personalization Level: <span id="personalize-val">8</span></label>
+  <input type="range" id="personalize-level" min="1" max="10" value="8">
+  <div class="slider-labels"><span>General</span><span>Deep Dive</span></div>
+
+  <label>Empathy Level: <span id="empathy-val">7</span></label>
+  <input type="range" id="empathy-level" min="1" max="10" value="7">
+  <div class="slider-labels"><span>Transactional</span><span>Highly Empathetic</span></div>
+
+  <!-- === Resume Version Manager === -->
+  <label for="resume-select">Select Resume Version:</label>
+  <div class="flex-group">
+      <select id="resume-select" class="w-full"></select>
+      <button id="delete-resume" class="button-secondary" style="width: 100px;">Delete</button>
   </div>
   
-  <div id="main-ui">
-    <label for="role">Target Role / Company:</label>
-    <input type="text" id="role" placeholder="e.g., Staff Software Engineer, Platform at TechCorp" style="width: 100%; padding: 8px; border-radius: 4px; border: 1px solid #ccc;">
+  <label for="resume-text">Current Resume Data (Edit & Save Below):</label>
+  <textarea id="resume-text" rows="8" placeholder="Paste your resume summary or body text here."></textarea>
+  <input type="text" id="new-resume-name" placeholder="Enter name for new version (e.g., Tech Resume)">
+  <button id="save-resume" class="button-primary">Save/Update Resume</button>
 
-    <label for="funnyLevel">Funny Level:</label>
-    <input type="range" id="funnyLevel" min="1" max="10" value="5">
-    <div class="slider-label"><span>1 (Serious)</span><span>10 (Very Funny)</span></div>
-
-    <label for="personalization">Personalization:</label>
-    <input type="range" id="personalization" min="0" max="1" value="1">
-    <div class="slider-label"><span>Low</span><span>High</span></div>
-    
-    <label for="resumeText">Your Resume/Email Body:</label>
-    <small>This text will be included in all emails. It's saved locally.</small>
-    <textarea id="resumeText" placeholder="Paste the key highlights of your resume here..."></textarea>
-
-    <button id="generateBtn">Generate Email</button>
-    
-    <div id="status">Click "Generate Email" while on a profile page.</div>
-    
-    <label for="generatedEmail">Generated Email:</label>
-    <textarea id="generatedEmail" readonly></textarea>
-    
-    <div class="action-buttons">
-      <button id="copyBtn">Copy</button>
-      <button id="downloadBtn">Download .txt</button>
-    </div>
+  <!-- === Generated Output === -->
+  <label for="generated">Generated Email Output:</label>
+  <textarea id="generated" rows="10" placeholder="Generated email appears here..."></textarea>
+  <div class="flex-group">
+      <button id="copy" class="button-primary w-1/2">Copy to Clipboard</button>
+      <button id="download" class="button-secondary w-1/2">Download .txt</button>
   </div>
-
   <script src="popup.js"></script>
 </body>
 </html>
