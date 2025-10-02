@@ -4,47 +4,47 @@
   <meta charset="utf-8" />
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    /* Modern, Professional, Clean UI (5-Year Developer Standard) */
+    /* Apple-Inspired UI: Clean, Minimalist, High Contrast, Spaced */
     :root {
-        --primary-color: #0077B5; /* Professional Blue (LinkedIn-esque) */
-        --secondary-color: #555;
-        --border-color: #ddd;
-        --bg-light: #ffffff;
-        --bg-gray: #f4f7f9;
-        --shadow-subtle: 0 4px 6px rgba(0, 0, 0, 0.08);
+        --primary-color: #0077B5; /* Subtly retain the LinkedIn blue as a functional accent */
+        --text-color: #1d1d1f; /* Near black for high contrast (Apple's charcoal) */
+        --border-color: #e0e0e0; /* Very light gray border */
+        --bg-light: #ffffff; 
+        --bg-gray: #f5f5f7; /* Light neutral background for controls/secondary elements */
+        --shadow-soft: 0 1px 3px rgba(0, 0, 0, 0.1); /* Extremely subtle shadow */
     }
     body { 
         font-family: 'Inter', sans-serif; 
-        width: 400px; /* Slightly wider for better layout */
-        padding: 20px; 
+        width: 420px; /* Slightly wider for better breathing room */
+        padding: 24px; 
         background-color: var(--bg-light);
-        color: var(--secondary-color);
-        border-radius: 12px;
-        box-shadow: var(--shadow-subtle);
+        color: var(--text-color);
+        border-radius: 14px; /* Softer rounded corners */
+        box-shadow: var(--shadow-soft);
+        font-size: 14px;
     }
     h3 { 
-        margin-bottom: 16px; 
-        font-size: 1.5rem; 
+        margin-bottom: 24px; 
+        font-size: 1.6rem; 
         font-weight: 700; 
-        color: var(--primary-color);
-        border-bottom: 2px solid #eee;
+        color: var(--text-color);
         padding-bottom: 8px;
+        text-align: center;
     }
     label { 
         display: block; 
-        margin-top: 15px; 
-        font-weight: 600; 
-        color: #333; 
-        font-size: 0.9rem; 
+        margin-top: 18px; /* Increased vertical rhythm */
+        margin-bottom: 5px;
+        font-weight: 500; 
+        color: var(--text-color); 
+        font-size: 0.95rem; 
     }
+    /* --- Input Styles --- */
     input[type="range"] { 
-        margin: 8px 0; 
-        width: 100%; 
-        -webkit-appearance: none; 
-        appearance: none; 
-        height: 6px; 
-        background: #eee; 
-        border-radius: 3px; 
+        margin: 10px 0; 
+        height: 4px; 
+        background: var(--border-color); 
+        border-radius: 2px; 
     }
     input[type="range"]::-webkit-slider-thumb { 
         -webkit-appearance: none; 
@@ -52,64 +52,74 @@
         width: 16px; 
         height: 16px; 
         border-radius: 50%; 
-        background: var(--primary-color);
+        background: var(--bg-light); 
+        border: 1px solid var(--primary-color);
+        box-shadow: var(--shadow-soft);
         cursor: pointer; 
-        transition: background-color 0.2s;
     }
     textarea, select, input[type="text"], input[type="number"] {
         width: 100%; 
-        padding: 10px; 
-        margin-top: 5px; 
+        padding: 10px 12px; 
         border: 1px solid var(--border-color);
-        border-radius: 6px;
+        border-radius: 8px;
         background-color: var(--bg-light);
-        color: #333;
+        color: var(--text-color);
+        box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.05); /* Soft inner shadow */
         transition: border-color 0.2s, box-shadow 0.2s;
     }
     textarea:focus, select:focus, input[type="text"]:focus, input[type="number"]:focus {
         border-color: var(--primary-color);
-        box-shadow: 0 0 0 3px rgba(0, 119, 181, 0.2);
+        box-shadow: 0 0 0 1px var(--primary-color), 0 0 0 4px rgba(0, 119, 181, 0.1); /* Subtle ring effect */
         outline: none;
     }
+    /* --- Button Styles --- */
     button { 
-        padding: 10px 15px; 
-        border-radius: 6px; 
+        padding: 10px 18px; 
+        border-radius: 8px; 
         font-weight: 600; 
         cursor: pointer; 
-        transition: background-color 0.2s, box-shadow 0.2s; 
-        text-transform: none; /* Removed uppercase */
-        letter-spacing: 0;
+        transition: background-color 0.2s, opacity 0.2s, transform 0.1s; 
+        border: none;
+        box-shadow: 0 1px 1px rgba(0, 0, 0, 0.05); /* Lifted appearance */
+        letter-spacing: -0.1px;
     }
     .button-primary { 
         background-color: var(--primary-color); 
         color: white; 
-        margin-top: 15px; 
-        border: none;
-        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
     }
     .button-primary:hover { 
         background-color: #005a8d; 
-        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+    }
+    .button-primary:active {
+        transform: translateY(1px);
+        box-shadow: none;
     }
     .button-secondary { 
         background-color: var(--bg-gray); 
-        color: var(--secondary-color); 
+        color: var(--text-color); 
         border: 1px solid var(--border-color); 
     }
     .button-secondary:hover { 
-        background-color: #e0e6eb;
+        background-color: #e8e8e8;
+    }
+    .button-secondary:active {
+        transform: translateY(1px);
+        box-shadow: none;
     }
     #status { 
-        padding: 10px; 
-        border-radius: 6px; 
-        margin-top: 15px; 
-        background-color: #e6f7ff; /* Light informational blue */
-        color: var(--primary-color); 
-        border: 1px solid #b3e5fc; 
-        font-size: 0.85rem; 
+        padding: 12px; 
+        border-radius: 8px; 
+        margin-top: 20px; 
+        font-size: 0.9rem; 
     }
-    .slider-labels { display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--secondary-color); margin-top: -5px; }
-    .flex-group { display: flex; gap: 8px; margin-top: 12px; }
+    .slider-labels { display: flex; justify-content: space-between; font-size: 0.75rem; color: #888; margin-top: -5px; }
+    .flex-group { display: flex; gap: 10px; margin-top: 15px; }
+    /* Container for generated output to make it visually distinct */
+    .output-container {
+        border-top: 1px solid var(--border-color);
+        margin-top: 30px;
+        padding-top: 25px;
+    }
   </style>
 </head>
 <body>
@@ -119,26 +129,38 @@
 
   <div id="status">Ready: Load a LinkedIn profile to begin.</div>
   
-  <button id="load" class="button-primary">Load Profile & Generate</button>
+  <div class="flex-group" style="margin-top: 10px;">
+      <button id="load" class="button-primary w-1/2">Load Profile & Generate</button>
+      <button id="regenerate-btn" class="button-secondary w-1/2" disabled>Re-Generate Email</button>
+  </div>
 
   <!-- === Email Parameters === -->
   <label for="target-role">Target Role / Company:</label>
   <input type="text" id="target-role" placeholder="e.g., Staff SWE, Platform at TechCorp" />
   
   <label for="max-word-count">Max Word Count (Default: 150):</label>
-  <input type="number" id="max-word-count" value="150" min="50" max="300" />
+  <input type="number" id="max-word-count" value="100" min="50" max="300" />
 
   <label>Humor Level: <span id="humor-val">5</span></label>
   <input type="range" id="humor-level" min="1" max="10" value="5">
   <div class="slider-labels"><span>Serious</span><span>Witty/Funny</span></div>
 
   <label>Personalization Level: <span id="personalize-val">8</span></label>
-  <input type="range" id="personalize-level" min="1" max="10" value="8">
+  <input type="range" id="personalize-level" min="1" max="10" value="0">
   <div class="slider-labels"><span>General</span><span>Deep Dive</span></div>
 
   <label>Empathy Level: <span id="empathy-val">7</span></label>
-  <input type="range" id="empathy-level" min="1" max="10" value="7">
+  <input type="range" id="empathy-level" min="1" max="10" value="0">
   <div class="slider-labels"><span>Transactional</span><span>Highly Empathetic</span></div>
+
+  <label>Straightforwardness: <span id="straightforward-val">8</span></label>
+  <input type="range" id="straightforward-level" min="1" max="10" value="10">
+  <div class="slider-labels"><span>Wander/Contextual</span><span>Direct/Concise</span></div>
+  
+  <label>Uniqueness/Creativity: <span id="uniqueness-val">6</span></label>
+  <input type="range" id="uniqueness-level" min="1" max="10" value="10">
+  <div class="slider-labels"><span>Standard Template</span><span>Highly Creative</span></div>
+
 
   <!-- === Resume Version Manager === -->
   <label for="resume-select">Select Resume Version:</label>
@@ -152,13 +174,25 @@
   <input type="text" id="new-resume-name" placeholder="Enter name for new version (e.g., Tech Resume)">
   <button id="save-resume" class="button-primary">Save/Update Resume</button>
 
+  <!-- === Iteration Suggestion Box (NEW) === -->
+  <label for="regeneration-suggestion" style="margin-top: 30px; font-weight: 600;">Regeneration Suggestion (Optional):</label>
+  <textarea id="regeneration-suggestion" rows="3" placeholder="e.g., Make the tone more formal and remove the reference to their experience at Company X."></textarea>
+
+
   <!-- === Generated Output === -->
-  <label for="generated">Generated Email Output:</label>
-  <textarea id="generated" rows="10" placeholder="Generated email appears here..."></textarea>
-  <div class="flex-group">
-      <button id="copy" class="button-primary w-1/2">Copy to Clipboard</button>
-      <button id="download" class="button-secondary w-1/2">Download .txt</button>
+  <div class="output-container">
+    <label for="subject-output">Subject Line:</label>
+    <textarea id="subject-output" rows="1" placeholder="Generated subject appears here..."></textarea>
+    <button id="copy-subject-btn" class="button-secondary w-full" style="margin-top: 10px;">Copy Subject</button>
+
+    <label for="body-output" style="margin-top: 25px;">Email Body:</label>
+    <textarea id="body-output" rows="10" placeholder="Generated email body appears here..."></textarea>
+    <div class="flex-group">
+        <button id="copy-body-btn" class="button-primary w-1/2">Copy Email Body</button>
+        <button id="download" class="button-secondary w-1/2">Download .txt</button>
+    </div>
   </div>
+  
   <script src="popup.js"></script>
 </body>
 </html>
