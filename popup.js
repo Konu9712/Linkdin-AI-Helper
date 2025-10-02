@@ -7,21 +7,36 @@ const newResumeNameInput = document.getElementById('new-resume-name');
 
 const loadBtn = document.getElementById('load');
 const statusDiv = document.getElementById('status');
-const generatedTextarea = document.getElementById('generated');
-const copyBtn = document.getElementById('copy');
+const copyBtn = document.getElementById('copy'); // Old button, kept for consistency but not used in new UI
 const downloadBtn = document.getElementById('download');
 const apiKeyInput = document.getElementById('api-key');
 
-// New Input
-const maxWordCountInput = document.getElementById('max-word-count');
+// New UI Elements
+const subjectOutput = document.getElementById('subject-output');
+const bodyOutput = document.getElementById('body-output');
+const copySubjectBtn = document.getElementById('copy-subject-btn');
+const copyBodyBtn = document = document.getElementById('copy-body-btn');
+const regenerateBtn = document.getElementById('regenerate-btn');
+const suggestionInput = document.getElementById('regeneration-suggestion'); // Reference for suggestion box
 
-// Sliders and Value Displays
+// Input Sliders
+const maxWordCountInput = document.getElementById('max-word-count');
 const humorSlider = document.getElementById('humor-level');
 const personalizeSlider = document.getElementById('personalize-level');
 const empathySlider = document.getElementById('empathy-level');
+const straightforwardSlider = document.getElementById('straightforward-level'); 
+const uniquenessSlider = document.getElementById('uniqueness-level'); 
+
+// Slider Value Displays
 const humorValSpan = document.getElementById('humor-val');
 const personalizeValSpan = document.getElementById('personalize-val');
 const empathyValSpan = document.getElementById('empathy-val');
+const straightforwardValSpan = document.getElementById('straightforward-val'); 
+const uniquenessValSpan = document.getElementById('uniqueness-val'); 
+
+// Global state to store last successful profile data for regeneration
+let lastProfileData = null;
+let lastTargetRole = '';
 
 // Status Color Variables (Matches the professional light theme in popup.html)
 const STATUS_SUCCESS_BG = '#d4edda';
@@ -140,16 +155,21 @@ function handleSaveResume() {
 /** Deletes the currently selected resume version. */
 function handleDeleteResume() {
     const keyToDelete = resumeSelect.value;
-    // We are using a custom modal/confirmation window as alert() is disallowed.
-    if (keyToDelete && keyToDelete !== 'default' && window.confirm(`Are you sure you want to delete the resume version: "${keyToDelete}"?`)) {
+    // Removed window.confirm() as it is disallowed in the iframe environment.
+    if (keyToDelete && keyToDelete !== 'default') {
         chrome.storage.local.get(['resumes'], (result) => {
             const resumes = result.resumes || {};
             delete resumes[keyToDelete];
-            chrome.storage.local.set({ resumes: resumes, selectedResume: null }, () => {
+            // Clear selected resume if it was deleted
+            const newSelected = Object.keys(resumes).length > 0 ? Object.keys(resumes)[0] : null;
+
+            chrome.storage.local.set({ resumes: resumes, selectedResume: newSelected }, () => {
                 loadResumes();
                 setStatus(`Success: Resume version "${keyToDelete}" deleted.`, 'success');
             });
         });
+    } else {
+        setStatus("Error: Cannot delete default or unsaved resume.", 'error');
     }
 }
 
@@ -171,6 +191,8 @@ deleteResumeBtn.addEventListener('click', handleDeleteResume);
 humorSlider.addEventListener('input', () => humorValSpan.textContent = humorSlider.value);
 personalizeSlider.addEventListener('input', () => personalizeValSpan.textContent = personalizeSlider.value);
 empathySlider.addEventListener('input', () => empathyValSpan.textContent = empathySlider.value);
+straightforwardSlider.addEventListener('input', () => straightforwardValSpan.textContent = straightforwardSlider.value); 
+uniquenessSlider.addEventListener('input', () => uniquenessValSpan.textContent = uniquenessSlider.value); 
 
 // API Key Save Event
 apiKeyInput.addEventListener('change', saveApiKey);
@@ -184,17 +206,53 @@ document.addEventListener('DOMContentLoaded', () => {
 
 // --- Core Email Generation Logic ---
 
-function generatePrompt(profile, targetRole, humor, personalize, empathy, resumeText, maxWordCount) {
+function generatePrompt(profile, targetRole, humor, personalize, empathy, straightforward, uniqueness, resumeText, maxWordCount, suggestionText) { // Added suggestionText
     // This is the System Instruction for the model
     const systemPrompt = `You are an expert personalized outreach writer. Your goal is to draft a professional email based on the user's profile information (their resume summary) and the LinkedIn profile details of the recipient.
         
         Instructions:
-        1. **Length:** The email must be approximately **${maxWordCount} words long**.
-        2. **Tone:** Adjust the tone based on Humor (1=Serious, 10=Very Funny) and Empathy (1=Transactional, 10=Warm/Understanding).
-        3. **Personalization:** Use the Personalization score (1=General, 10=Deep Dive) to determine how many specific details from the LinkedIn profile (headline, experience, company) you must reference.
-        4. **Role/Company:** The user is applying for "${targetRole}".
-        5. **User Background:** The user's core resume/background is: "${resumeText}". Integrate this naturally.
-        6. **Format:** Keep the email concise, professional, and ready-to-send. Include a clear call-to-action (like asking for a referral or quick chat). Do not include the subject line or signature in your response, just the email body.
+        1. **Output Format:** You MUST output the Subject first, followed by a separator line, and then the Email Body.
+           Format: [Subject Line]\n\n---\n\n[Email Body]
+        2. **Length:** The email body must be approximately **${maxWordCount} words long**.
+        3. **Tone:** Adjust the tone based on Humor (1=Serious, 10=Very Funny), Empathy (1=Transactional, 10=Warm/Understanding), Straightforwardness (1=Wander, 10=Direct/Concise), and Uniqueness (1=Standard, 10=Highly Creative/Original).
+        4. **Personalization:** Use the Personalization score (1=General, 10=Deep Dive) to determine how many specific details from the LinkedIn profile (headline, experience, company) you must reference.
+        5. **Role/Company:** The user is applying for "${targetRole}".
+        6. **User Background:** The user's core resume/background is: "${resumeText}". Integrate this naturally.
+        7. **Content:** Keep the email concise, professional, and ready-to-send. The call-to-action MUST be a request for a quick chat or a resume review/reference if the resume looks promising. Do not include a signature in your final output.
+        
+        ${suggestionText ? `8. **ITERATION REQUEST:** The user has provided feedback for this iteration: "${suggestionText}". Incorporate this feedback precisely into the new email draft.` : ''}
+
+        ---
+        
+        **STRICT STYLE GUIDE (MANDATORY)**
+        
+        A. **Tone & Style:** The writing must be **conversational yet professional**, feeling **engaging, warm, and human** ("homzi"). The email must be **confident and polished**, avoiding fluff. **To deliver that high-quality, witty style, when the Humor score is six or higher, you MUST prioritize sharp wit, highly creative observations, and sophisticated, professional humor that stands out immediately.** The goal is to impress the recipient enough to call for an interview.
+        
+        B. **Strict Phrasing Bans:** You MUST **NOT** use the following phrases or their equivalents under any circumstances:
+        ❌ "I am writing to express"
+        ❌ "Thrilled about the opportunity"
+        ❌ "I am thrilled"
+        ❌ "I’m" (Avoid contractions of 'I am')
+        ❌ Never start the email body with "I am".
+
+        C. **Numerical Restrictions:** You MUST NOT use any numerical digits (0-9) in the email subject or body. Write out all numbers in word form (e.g., 'five', 'three hundred').
+
+        ---
+        
+        **EXCELLENT EMAIL REFERENCE (MODEL STYLE)**
+        
+        This is an example of the desired witty, confident, and direct tone. Use this as a benchmark for quality and structure, but remember to strictly adhere to the Phrasing Bans (B) and Numerical Restrictions (C) even if the example uses a contraction:
+        
+        Subject: Smarter Software for Introhive
+        
+        Body:
+        Hi [Recipient Name],
+        As Senior Director of Software Engineering at [Recipient's Company], I am guessing your inbox sees more cover letters than a coffee shop sees lattes — so here is a straight one: I want to join your team.
+        I have balanced code and customer expectations at [Previous Company], and before that, built software at [Other Companies] that people actually enjoyed using. Clean code is great, but building technology that solves real problems (and does not collect dust) is what I do best.
+        I am aiming for the [Target Role] and would love your take on whether my resume fits the bill. If it does, a referral from you would mean the world.
+        Worst case: this email gave you a chuckle. Best case: I am helping your team ship smarter software at [Recipient's Company].
+        
+        ---
 
         Recipient Profile Data to Reference:
         Name: ${profile.name}
@@ -206,13 +264,31 @@ function generatePrompt(profile, targetRole, humor, personalize, empathy, resume
         Humor: ${humor}/10
         Personalization: ${personalize}/10
         Empathy: ${empathy}/10
+        Straightforwardness: ${straightforward}/10
+        Uniqueness: ${uniqueness}/10
         Word Count Target: ${maxWordCount}
     `;
 
     // The User Query simply asks the model to execute the system prompt
     return {
         systemPrompt: systemPrompt,
-        userQuery: "Draft the personalized email body now, starting with 'Hi [Name],'"
+        userQuery: "Draft the complete email (Subject and Body) in the requested format now, starting with the Subject line."
+    };
+}
+
+/** Parses the AI output to separate Subject and Body. */
+function parseEmailOutput(text) {
+    const parts = text.split('\n\n---\n\n');
+    if (parts.length === 2) {
+        return {
+            subject: parts[0].trim().replace(/^Subject: /i, ''), // Clean up common "Subject: " prefix
+            body: parts[1].trim()
+        };
+    }
+    // Fallback if parsing fails
+    return {
+        subject: "Generated Outreach Email",
+        body: text
     };
 }
 
@@ -241,7 +317,7 @@ async function fetchEmailFromAI(systemInstruction, userQuery, apiKey) {
         const generatedText = result.candidates?.[0]?.content?.parts?.[0]?.text;
 
         if (generatedText) {
-            setStatus("Success: Email generated successfully.", 'success');
+            setStatus("Success: Email generated successfully. Review and copy.", 'success');
             return generatedText;
         } else {
             const error = result.error?.message || JSON.stringify(result);
@@ -255,26 +331,62 @@ async function fetchEmailFromAI(systemInstruction, userQuery, apiKey) {
     }
 }
 
-
-loadBtn.onclick = async () => {
+/** Main generation logic (used by both Load and Re-Generate) */
+async function runGeneration(profile, targetRole, isRegenerate = false) {
     const apiKey = apiKeyInput.value.trim();
     if (!apiKey) {
         setStatus("Error: Please enter your Gemini API Key first.", 'error');
         return;
     }
-    
-    // 1. Get user inputs
-    const targetRole = document.getElementById('target-role').value || 'a potential role';
-    const maxWordCount = maxWordCountInput.value.trim() || '150'; // Read new input
+
+    const maxWordCount = maxWordCountInput.value.trim() || '150';
     const humor = humorSlider.value;
     const personalize = personalizeSlider.value;
     const empathy = empathySlider.value;
+    const straightforward = straightforwardSlider.value; 
+    const uniqueness = uniquenessSlider.value; 
     const resumeText = resumeTextarea.value.trim();
-    
+    const suggestionText = suggestionInput.value.trim(); // Get suggestion text
+
     if (!resumeText || resumeSelect.value === 'default') {
         setStatus("Error: Please paste and save your resume summary text before generating.", 'error');
         return;
     }
+
+    // Set UI state for generating
+    regenerateBtn.disabled = true;
+    loadBtn.disabled = true;
+
+    // Use stored profile data if regenerating
+    const currentProfile = isRegenerate ? lastProfileData : profile;
+
+    // 3. Generate prompt and fetch email - PASS suggestionText
+    const { systemPrompt, userQuery } = generatePrompt(currentProfile, targetRole, humor, personalize, empathy, straightforward, uniqueness, resumeText, maxWordCount, suggestionText);
+    
+    const rawEmailOutput = await fetchEmailFromAI(systemPrompt, userQuery, apiKey);
+
+    // Set UI state back
+    loadBtn.disabled = false;
+    
+    if (rawEmailOutput) {
+        const { subject, body } = parseEmailOutput(rawEmailOutput);
+        
+        subjectOutput.value = subject;
+        bodyOutput.value = body.trim() + '\n\n---\n[Your Name & Contact Info]'; // Add standard signature placeholder
+        
+        suggestionInput.value = ''; // Clear suggestion box after use
+        regenerateBtn.disabled = false;
+    } else {
+        subjectOutput.value = '';
+        bodyOutput.value = '';
+        regenerateBtn.disabled = false; // Allow re-attempt
+    }
+}
+
+
+loadBtn.onclick = async () => {
+    // 1. Get initial inputs
+    lastTargetRole = document.getElementById('target-role').value || 'a potential role';
 
     // 2. Extract profile data
     setStatus("Processing: Requesting profile data...", 'info');
@@ -294,18 +406,12 @@ loadBtn.onclick = async () => {
                 return;
             }
             
+            // Store profile data globally for regeneration
+            lastProfileData = resp.profile;
+            
             setStatus(`Processing: Profile for ${resp.profile.name} loaded. Sending to AI...`, 'info');
             
-            // 3. Generate prompt and fetch email
-            const { systemPrompt, userQuery } = generatePrompt(resp.profile, targetRole, humor, personalize, empathy, resumeText, maxWordCount);
-            const emailBody = await fetchEmailFromAI(systemPrompt, userQuery, apiKey);
-            
-            if (emailBody) {
-                // Prepend Subject and Signature for user convenience
-                const subject = `Inquiry: ${targetRole} - Reference: ${resp.profile.name}'s Profile`;
-                const finalEmail = `Subject: ${subject}\n\n${emailBody}\n\n---\n[Your Name & Contact Info]`;
-                generatedTextarea.value = finalEmail;
-            }
+            await runGeneration(lastProfileData, lastTargetRole, false);
         });
     } catch (e) {
         setStatus(`Error: Script execution failed: ${e.message}`, 'error');
@@ -313,21 +419,52 @@ loadBtn.onclick = async () => {
     }
 };
 
-copyBtn.onclick = async () => {
+regenerateBtn.onclick = async () => {
+    if (!lastProfileData) {
+        setStatus("Error: Please load a profile first.", 'error');
+        return;
+    }
+    // Re-use last saved profile and target role
+    await runGeneration(lastProfileData, lastTargetRole, true);
+};
+
+// --- New Copy Handlers ---
+
+/** Universal copy function */
+function copyText(textarea, button) {
     try {
-        // Standard method for copying text to the clipboard in extension popups
-        generatedTextarea.select();
+        textarea.select();
         document.execCommand('copy');
-        copyBtn.innerText = "COPIED!";
-        setTimeout(() => copyBtn.innerText = "Copy to Clipboard", 1500);
+        button.innerText = "COPIED!";
+        setTimeout(() => {
+            if (button.id === 'copy-subject-btn') {
+                button.innerText = "Copy Subject";
+            } else if (button.id === 'copy-body-btn') {
+                button.innerText = "Copy Email Body";
+            }
+        }, 1500);
+        setStatus(`Success: ${button.innerText} copied to clipboard.`, 'success');
     } catch (err) {
         console.error('Failed to copy text:', err);
         setStatus("Action Failed: Manual copy required.", 'error');
     }
-};
+}
+
+copySubjectBtn.onclick = () => copyText(subjectOutput, copySubjectBtn);
+copyBodyBtn.onclick = () => copyText(bodyOutput, copyBodyBtn);
 
 downloadBtn.onclick = () => {
-  const blob = new Blob([generatedTextarea.value], { type: 'text/plain' });
+  const subject = subjectOutput.value.trim();
+  const body = bodyOutput.value.trim();
+  
+  if (!subject && !body) {
+      setStatus("Error: Nothing to download.", 'error');
+      return;
+  }
+  
+  const fileContent = `Subject: ${subject}\n\n${body}`;
+  
+  const blob = new Blob([fileContent], { type: 'text/plain' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
