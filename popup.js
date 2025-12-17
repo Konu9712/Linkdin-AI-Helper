@@ -1,4 +1,4 @@
-const API_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent";
+const API_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent"; // CORRECTED MODEL NAME
 const resumeTextarea = document.getElementById('resume-text');
 const resumeSelect = document.getElementById('resume-select');
 const saveResumeBtn = document.getElementById('save-resume');
@@ -15,7 +15,7 @@ const apiKeyInput = document.getElementById('api-key');
 const subjectOutput = document.getElementById('subject-output');
 const bodyOutput = document.getElementById('body-output');
 const copySubjectBtn = document.getElementById('copy-subject-btn');
-const copyBodyBtn = document = document.getElementById('copy-body-btn');
+const copyBodyBtn = document.getElementById('copy-body-btn');
 const regenerateBtn = document.getElementById('regenerate-btn');
 const suggestionInput = document.getElementById('regeneration-suggestion'); // Reference for suggestion box
 
@@ -212,7 +212,7 @@ function generatePrompt(profile, targetRole, humor, personalize, empathy, straig
         
         Instructions:
         1. **Output Format:** You MUST output the Subject first, followed by a separator line, and then the Email Body.
-           Format: [Subject Line]\n\n---\n\n[Email Body]
+           Format: [Subject Line]\\n\\n---\\n\\n[Email Body]
         2. **Length:** The email body must be approximately **${maxWordCount} words long**.
         3. **Tone:** Adjust the tone based on Humor (1=Serious, 10=Very Funny), Empathy (1=Transactional, 10=Warm/Understanding), Straightforwardness (1=Wander, 10=Direct/Concise), and Uniqueness (1=Standard, 10=Highly Creative/Original).
         4. **Personalization:** Use the Personalization score (1=General, 10=Deep Dive) to determine how many specific details from the LinkedIn profile (headline, experience, company) you must reference.
@@ -235,7 +235,7 @@ function generatePrompt(profile, targetRole, humor, personalize, empathy, straig
         ❌ "I’m" (Avoid contractions of 'I am')
         ❌ Never start the email body with "I am".
 
-        C. **Numerical Restrictions:** You MUST NOT use any numerical digits (0-9) in the email subject or body. Write out all numbers in word form (e.g., 'five', 'three hundred').
+        C. **Numerical Restrictions:** You MUST NOT use any numerical digits (0-9) in the email subject or body. Write out all numbers in word proliferation (e.g., 'five', 'three hundred').
 
         ---
         
